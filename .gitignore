@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+.idea/
+.env
+.env.*
+.agents/
+.codex/
+.aws/
+*:Zone.Identifier
+*.zip
+*.tar.gz
+/_tasksets/
+/professor_tasksets/
+/validation/
+/tasksets/
