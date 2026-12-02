@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .venv/
+.venv-1/
 .vscode/
 .idea/
 .env
@@ -15,3 +16,7 @@ __pycache__/
 /professor_tasksets/
 /validation/
 /tasksets/
+/plots/
+/bonus_charts/
+/schedule.png
+/report/

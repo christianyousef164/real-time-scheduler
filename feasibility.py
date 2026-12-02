@@ -82,8 +82,9 @@ def asynchronous_ftp_horizon(tasks, algorithm):
     s = 0
 
     for task in ordered:
-        s = task.offset + ceil_div(max(0, s - task.offset), task.period) * task.period
-
+        gap = max(0, s - task.offset)
+        periods_to_skip = ceil_div(gap, task.period)
+        s = task.offset + periods_to_skip * task.period
     p = hyperperiod(tasks)
     max_offset = max(task.offset for task in tasks)
 
@@ -124,7 +125,7 @@ def analyze(tasks, algorithm):
         if synchronous and implicit:
             return "schedulable", None, "EDF utilization test"
 
-        # Synchronous + Constrained
+        # Synchronous + Constrained or Arbitrary
         elif synchronous and constrained or synchronous and not constrained:
             return "simulate", busy_period(tasks), "First busy period L"
 

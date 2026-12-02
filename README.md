@@ -6,16 +6,14 @@ The project combines mathematical schedulability analysis, event-driven simulati
 
 ## Features
 
-- Rate Monotonic (RM) scheduling
-- Deadline Monotonic (DM) scheduling
-- Earliest Deadline First (EDF) scheduling
+- Rate Monotonic (RM), Deadline Monotonic (DM) and Earliest Deadline First (EDF) scheduling
 - Event-driven simulation with variable time advancement
 - Mathematical schedulability analysis
 - Synchronous and asynchronous periodic task models
 - Implicit, constrained and arbitrary deadlines within supported combinations
 - Multiprocessor task partitioning
 - Exact utilization calculations using rational arithmetic
-- No external Python dependencies
+- Optional schedule visualization using Matplotlib
 
 ## Architecture
 
@@ -29,6 +27,7 @@ flowchart TD
     E -->|Simulation Required| F[Event-Driven Simulator]
     H[RM / DM / EDF] --> F
     F --> G
+    G -->|Optional| I[Schedule Visualization]
 ```
 
 The system first attempts to determine schedulability mathematically. When the available analytical tests cannot establish a result, the simulator examines the corresponding feasibility interval.
@@ -51,12 +50,12 @@ The implementation uses processor utilization, response-time analysis, busy-peri
 |---|---|---|
 | Synchronous implicit | Response-time analysis | Utilization test |
 | Synchronous constrained | Response-time analysis | First busy period |
-| Synchronous arbitrary | First busy period | First busy period |
+| Synchronous arbitrary (at least one D > T) | First busy period | First busy period |
 | Asynchronous implicit | Response-time analysis or simulation | Utilization test |
 | Asynchronous constrained | Response-time analysis or simulation | Periodicity-based simulation |
-| Asynchronous arbitrary | Unsupported | Periodicity-based simulation |
+| Asynchronous arbitrary (at least one D > T) | Unsupported | Periodicity-based simulation |
 
-Unsupported combinations are explicitly identified rather than evaluated using an invalid feasibility assumption.
+Unsupported combinations are explicitly identified rather than evaluated using an invalid feasibility assumption. The table assumes the necessary feasibility checks have passed in supported cases.
 
 ## Event-Driven Simulation
 
@@ -88,9 +87,7 @@ Tasks can be sorted by increasing or decreasing utilization, producing eight par
 
 ### Requirements
 
-Python 3.9 or newer.
-
-No additional packages are required.
+Python 3.9 or newer. The main scheduler uses only the standard library. The optional visualization requires Matplotlib (a version compatible with your Python installation).
 
 ### Installation
 
@@ -121,6 +118,9 @@ chmod +x project
 | -m | Number of processors | 1 |
 | -h | Partitioning heuristic: ff, nf, bf, wf | ff |
 | -s | Sorting order: du, iu | du |
+| --plot | Generate execution charts | Disabled |
+| --plot-horizon | Display window in time units | 100 |
+| --help | Show command-line help | — |
 
 ### Examples
 
@@ -159,6 +159,36 @@ Example:
 
 The parameters represent the initial release time, worst-case execution time, relative deadline and period.
 
+## Schedule Visualization
+
+The optional visualization displays task execution, job releases, deadlines and deadline misses. Each displayed processor has its own chart.
+
+Install the optional dependency in a virtual environment:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+```
+
+### Preemption example
+
+```bash
+./project examples/preemption.txt -a dm --plot --plot-horizon 8
+```
+
+![DM preemption schedule](docs/preemption.png)
+
+### Deadline miss example
+
+```bash
+./project examples/deadline_miss.txt -a edf --plot
+```
+
+![EDF deadline miss](docs/deadline_miss.png)
+
+Charts are saved in `plots/`. The green triangles indicate releases, black triangles indicate deadlines, and a red cross marks a detected deadline miss. If the main simulation detects a miss, the displayed window includes it. If no simulation was required, a short preview is drawn instead. The preview does not determine the schedulability result. Files with the same core number are overwritten by later runs; old charts for other cores may remain.
+
 ## Exit Codes
 
 | Code | Meaning |
@@ -181,8 +211,11 @@ real-time-scheduler/
 ├── feasibility.py
 ├── partitioning.py
 ├── task_reader.py
+├── visualization.py
+├── requirements.txt
 ├── project
 ├── examples/
+├── docs/
 └── tests/
 ```
 
@@ -202,7 +235,7 @@ During development, the scheduler was evaluated on 60 task sets across 1,620 con
 |---|---:|
 | Automated tests passed | 46/46 |
 | Scheduling configurations evaluated | 1,620 |
-| Differences against independent reference | 0 |
+| Flagged validation results | 0 |
 | Crashes and timeouts | 0 |
 
 These results describe the tested configurations rather than a universal proof of correctness. The original course-provided validation dataset is not redistributed in this repository.
@@ -210,4 +243,3 @@ These results describe the tested configurations rather than a universal proof o
 ## Academic Context
 
 Developed as part of the Real-Time Operating Systems course at the Université libre de Bruxelles (ULB), focusing on real-time scheduling theory, feasibility analysis and multiprocessor systems.
-
